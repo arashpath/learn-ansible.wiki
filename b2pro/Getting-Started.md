@@ -18,3 +18,7 @@ config.vm.provision "ansible" do |ansible|  #use "ansible_local" on Windows
   ansible.playbook = "provisioning/playbook.yml"
 end
 ```
+
+-----
+- Ansible Docs : http://docs.ansible.com/ansible/index.html
+- Ansible examples: https://github.com/ansible/ansible-examples
