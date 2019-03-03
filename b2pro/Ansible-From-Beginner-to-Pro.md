@@ -1,17 +1,16 @@
 ## [Ansible From Beginner to Pro - Michael Heap](https://www.apress.com/us/book/9781484216606)
 
-* [C01: Getting Started](GettingStarted.md) 
-* [C02: The Inventory File](Inventory.md)
-* [C03: Installing WordPress]()
-* [C04: Ansible Roles](AnsibleRoles.md)
-* [C05: Parameterizing Playbooks](Parameterizing.md)
-* [C06: Writing Your Own Modules](Modules.md)
-* [C07: Orchestrating AWS]()
-* [C08: Testing with Test Kitchen]()
-* [C09: Advanced Ansible]()
-* [C10: Appendix A. Installing Ansible]()
-* [C11: Appendix B. YAML Files]()
-
+01. [[Getting Started]]
+02. [[The Inventory File]]
+03. [[Installing WordPress]]
+04. [[Ansible Roles]]
+05. [[Parameterizing Playbooks]]
+06. [[Writing Your Own Modules]]
+07. [[Orchestrating AWS]]
+08. [[Testing with Test Kitchen]]
+09. [[Advanced Ansible]]
+10. [[Appendix A. Installing Ansible]]
+11. [[Appendix B. YAML Files]]
 
 ### Other People 2 watch on GIT
 * https://github.com/andy-b-84/ansible_frombeginnertopro
