@@ -2,7 +2,7 @@
 
 01. [[Getting Started]]
 02. [[The Inventory File]]
-03. [Installing WordPress](../../tree/master/b2pro/ansible-wordpress)
+03. [Installing WordPress](../tree/master/b2pro/ansible-wordpress)
 04. [[Ansible Roles]]
 05. [[Parameterizing Playbooks]]
 06. [[Writing Your Own Modules]]
