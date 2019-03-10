@@ -20,7 +20,7 @@ Option | Explanation
 `ansible_become_user` | default elevates to `root`  
 
 ## Inventory Groups
-```
+```ini
 [web]
 host1.example.com
 host1.example.com

@@ -10,7 +10,7 @@ use `ansible-galaxy install <role> –p <directory>`
 > eg. `ansible-galaxy install geerlingguy.git –p roles`
 
 Create a play book `provisioning/playbook.yml`
-```
+```yml
 ---
 - hosts: all
   roles:

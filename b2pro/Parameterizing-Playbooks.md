@@ -7,7 +7,7 @@ Ansible had great support for variables. Not only can they be used in playbooks 
 
 ### Gathering Facts
 * We can disable Gathering Facts
-```
+```yml
 - hosts: all
   gather_facts: false
   tasks:
@@ -16,7 +16,7 @@ Ansible had great support for variables. Not only can they be used in playbooks 
 * We can also Create our own facts.
 `/etc/ansible/facts.d/` files present will be avilable in `ansible_local` key
 * Fact Catching config in `ansible.cfg`
-```
+```ini
 [defaults]
 gathering = smart
 fact_caching = jsonfile
@@ -28,7 +28,7 @@ fact_caching_timeout = 86400
 * [There are over 45 built-in filters in Jinja2](http://jinja.pocoo.org/docs/2.10/templates/#builtin-filters)
 * Some core filters are `map`, `replace`, `rejectattr`, `selectattr`, `first`, `last`.
 * Example:-
-```
+```yml
 - hosts: all
   vars:
     users:

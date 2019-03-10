@@ -4,7 +4,7 @@
 
 ## Env Setup
 This makes sure when we run ansible its run on downloaded version
-```
+```bash
 mkdir ansible-module; cd ansible-module
 git clone git://github.com/ansible/ansible.git --recursive
 source ansible/hacking/env-setup
@@ -12,7 +12,7 @@ chmod +x ansible/hacking/test-module
 ```
 ### Writing a Module using bash
 * Create a module `vim file_upper` 
-```
+```bash
 #!/bin/bash
 source $1 #Warning! source user arg is Dangerous.
 original=$(cat $file)
@@ -34,7 +34,7 @@ EOF
 
 ### Writing a Module using Python
 * Create a module `vim wp_user`
-```
+```py
 #!/usr/bin/python
 from ansible.module_utils.basic import *
 
