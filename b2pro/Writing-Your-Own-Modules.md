@@ -1,15 +1,19 @@
-## Ansible Modules
-* ansible-modules-core
-* ansible-modules-extras
+## Ansible Modules 
+- **ansible-modules-core**   : maintained by Ansible 
+- **ansible-modules-extras** : community maintained
 
-## Env Setup
+## Writing Modules
+
+### Environment Setup
 This makes sure when we run ansible its run on downloaded version
+> Optional dependencies `pip install pyyaml jinja2`
 ```bash
 mkdir ansible-module; cd ansible-module
 git clone git://github.com/ansible/ansible.git --recursive
 source ansible/hacking/env-setup
 chmod +x ansible/hacking/test-module
 ```
+
 ### Writing a Module using bash
 * Create a module `vim file_upper` 
 ```bash
@@ -51,4 +55,4 @@ def main():
 if __name__ == '__main__':
     main()
 ```
-* test with and withour arg `ansible/hacking/test-module -m wp_user` & `ansible/hacking/test-module -m file_upper -a name="foo"`
+* test with and without arg `ansible/hacking/test-module -m wp_user` & `ansible/hacking/test-module -m file_upper -a name="foo"`
