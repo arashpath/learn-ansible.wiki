@@ -18,7 +18,7 @@ Code: [ansible-wordpress](../tree/master/b2pro/ansible-wordpress)
 - Configure Nginx
   - Add fpm in upstream block
     `cat /etc/php/7.0/fpm/pool.d/www.conf | grep "listen ="`
-  - Add `index.php`
+  - Add `index.php` and test
     ```bash
     sudo mkdir –p /var/www/book.example.com
     echo "<?php echo date('H:i:s'); " \
@@ -33,6 +33,14 @@ Code: [ansible-wordpress](../tree/master/b2pro/ansible-wordpress)
   curl https://wordpress.org/latest.zip > provisioning/files/wordpress.zip
   ```
 - Configure WordPress
-  - WordPress settings `wp-settings.php`
   - Create MySQL DB and user for WordPress
-  - After initial configuration take DB backup `wp_database.sql`.
+  - Create `wp-settings.php` by configuring WordPress initially.
+  - After initial install take DB backup `wp_database.sql`.
+  - Check if WordPress db exist and Restore Database only if it doesn't exists.
+  - make Playbook idempotent
+    ```yml
+    - name: Example changed_when
+      command: ls /tmp
+      register: demo
+      changed_when: '"wordpress" in demo.stdout'
+    ```

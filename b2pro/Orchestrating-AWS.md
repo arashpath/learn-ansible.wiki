@@ -17,3 +17,25 @@
 ### Create, View and Deleting Instance
   - `ansible-playbook -i 'localhost,' <action>_playbook.yml`
 
+### WordPress instance in AWS
+  - Create an EC2 instance in AWS
+    ```bash
+    ansible-playbook -i 'localhost' manage-instance.yml
+    ```
+  - Check AWS console and add instance public dns in inventory
+  - Run `install-wordpress.yml` playbook
+    ```
+    ansible-playbook -i inventory install-wordpress.yml
+    ``` 
+
+### Dynamic Inventories
+  > Download [ec2.py](https://raw.github.com/ansible/ansible/devel/contrib/inventory/ec2.py)
+  and [ec2.ini](https://raw.githubusercontent.com/ansible/ansible/devel/contrib/inventory/ec2.ini).
+
+  ```bash
+  ansible_repo="https://raw.githubusercontent.com/ansible/ansible/devel/contrib"
+  curl -O $ansible_repo/inventory/ec2.py
+  curl -O $ansible_repo/inventory/ec2.ini
+  sed -i -e '/rds = False/s/^#//' -e '/elasticache = False/s/^#//' ec2.ini
+  ```
+
