@@ -133,7 +133,7 @@ ansible-playbook --sudo --sudo-user=janedoe --ask-sudo-pass
 ### Launch a Node.js app
 ### Node.js app server summary
 ## Real-world playbook: Ubuntu LAMP server with Drupal
-> see [drupal-playbook](../../blob/master/ansible4devops/drupal-playbook/provisioning/playbook.yml)
+> see [drupal-playbook](../blob/master/ansible4devops/drupal-playbook/provisioning/playbook.yml)
 ### Include a variables file, and discover pre_tasks and handlers
 - Using one or more included variable files cleans up your main playbook file, 
   and lets you organize all your configurable variables in one place.
@@ -175,7 +175,7 @@ ansible-playbook --sudo --sudo-user=janedoe --ask-sudo-pass
 ### Install Drupal with Git and Drush
 ### Drupal LAMP server summary
 ## Real-world playbook: Ubuntu Apache Tomcat server with Solr
-> see [solr-playbook](../../blob/master/ansible4devops/solr-playbook/provisioning/playbook.yml)
+> see [solr-playbook](../blob/master/ansible4devops/solr-playbook/provisioning/playbook.yml)
 ### Include a variables file, and more pre_tasks and handlers
 ### Install Apache Tomcat
 ### Install Apache Solr
