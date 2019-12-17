@@ -125,18 +125,57 @@ ansible-playbook --sudo --sudo-user=janedoe --ask-sudo-pass
 ## Real-world playbook: CentOS Node.js app server
 ### Add extra repositories
 ### Deploy a Node.js app
+  - `copy` module works very well for single or small groups of files, and 
+    recurses through directories automatically.
+  - `synchronize` module for copying deeply-nested directory structures.
+  - `unarchive` module may be used for copying an archive and expanding in place
+    on the server. 
 ### Launch a Node.js app
 ### Node.js app server summary
 ## Real-world playbook: Ubuntu LAMP server with Drupal
+> see [drupal-playbook](../../blob/master/ansible4devops/drupal-playbook/provisioning/playbook.yml)
 ### Include a variables file, and discover pre_tasks and handlers
+- Using one or more included variable files cleans up your main playbook file, 
+  and lets you organize all your configurable variables in one place.
+- Ansible lets you run tasks before or after the main set of tasks using 
+  `pre_tasks` and `post_tasks`.
+- `handlers` are special kinds of tasks you run at the end of a group of tasks 
+  by adding the `notify` option to any of the tasks in that group. The handler 
+  will only be called if one of the tasks notifying the handler makes a change 
+  to the server (and doesn’t fail), and it will only be notified at the end of
+  the group of tasks.
 ### Basic LAMP server setup
 ### Configure Apache
 ### Configure PHP with lineinfile
+- Ansible’s lineinfile module does a simple task: ensures that a particular 
+  line of text exists (or doesn’t exist) in a file.
 ### Configure MySQL
+- Ansible works with many databases out of the box (MongoDB, MySQL, PostgreSQL, 
+  Redis and Riak)
+- Ansible uses the MySQLdb Python package (python-mysqldb) to manage a 
+  connection to the database server, and assumes the default root account 
+  credentials.
+- you can add a `.my.cnf` file to your remote user’s home directory containing 
+  the database credentials to allow Ansible to connect to the MySQL database 
+  without leaving passwords in your Ansible playbooks or variable files.
 ### Install Composer and Drush
+> Drush is command-line companion of Drupal
+- `command` vs `shell`
+  - `command` module is the preferred option for running commands on a host 
+    (when an Ansible module won’t suffice), and it works in most scenarios.
+  - `command` doesn’t run the command via the remote shell `/bin/sh`, so options
+    like `<`, `>`, `|`, and `&`, and local environment variables like `$HOME` 
+    won’t work.
+  - `shell` allows you to pipe command output to other commands, access the 
+    local environment, etc.
+  - `script` executes shell scripts (though it’s almost always a better idea to
+    convert shell scripts into idempotent Ansible playbooks!)
+  - `raw` executes raw commands via SSH (it should only be used in circumstances
+    where you can’t use one of the other options)
 ### Install Drupal with Git and Drush
 ### Drupal LAMP server summary
 ## Real-world playbook: Ubuntu Apache Tomcat server with Solr
+> see [solr-playbook](../../blob/master/ansible4devops/solr-playbook/provisioning/playbook.yml)
 ### Include a variables file, and more pre_tasks and handlers
 ### Install Apache Tomcat
 ### Install Apache Solr
