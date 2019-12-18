@@ -1,9 +1,149 @@
 # Chapter 5 - Ansible Playbooks - Beyond the Basics
 ## Handlers
+- `notify` one of the `handlers` from `tasks`.
+    ```yml
+    handlers:
+      - name: restart apache
+        service: name=apache2 state=restarted
+    tasks:
+      - name: Enable Apache rewrite module.
+        apache2_module: name=rewrite stage=present
+        notify: restart apache
+    ```
+- to `notify` multiple `handlers`
+    ```yml
+    - name: Rebuild application configuration.
+      command: /opt/app/rebuild.sh
+      notify:
+        - restart apache
+        - restart memcached
+    ```
+- to have one one handler notify another
+    ```yml
+    handlers:
+    - name: restart apache
+      service: name=apache2 state=restarted
+    ```
+- Considerations when dealing with handlers:
+    - Handlers will only be run if a task notifies the handler.
+    - Handlers will run only once, at the end of a play.
+      to override use `meta` module 
+      ```yml
+      - meta: flush_handlers
+      ```
+    - If the play fails on a particular host (or all hosts) before handlers are 
+      notified, the handlers will never be run. to override `--force-handlers`
 ## Environment variables
+- adding lines to the remote user's shell.
+  ```yml
+  - name: Add an environment variable to the remote user's shell.
+    lineinfile: dest=~/.bash_profile regexp=^ENV_VAR= line=ENV_VAT=value
+  ```
+- use `register` option to store the environment variable in a Ansible variable.
+  ```yml
+  - name: Add an environment variable to the remote user's shell.
+    lineinfile: dest=~/.bash_profile regexp=^ENV_VAR= line=ENV_VAT=valu
+  - name: Get the value of the environment variable we just added.
+    shell: 'source ~/.bash_profile && echo $ENV_VAR'
+    register: foo
+  - name: Print the value of the environment variable.
+    debug: msg="The variable is {{ foo.stdout }}"  
+  ``` 
+> Environmental Variables may be defined at `.bashrc` & `.profile` also 
+  but`.bash_profile` is used in pseudo-TTY thus available to Ansible.
+- Globals environment variables are added to `/etc/environment`
+  ```yml
+  - name: Add a global environment variable.
+    lineinfile: dest=/etc/environment regexp=^ENV_VAR= line=ENV_VAR=value
+    sudo: yes
+  ```
 ### Per-play environment variables
+- For Example
+  ```yml
+  - name: Download a file, using example-proxy as a proxy.
+    get_url: url=http://www.example.com/file.tar.gz dest=~/Downloads/
+    environment:
+      http_proxy: http://example-proxy:80/
+  ```
+- passing environment variable via a variable in playbook
+  ```yml
+  vars:
+    var_proxy:
+      http_proxy: http://example-proxy:80/
+      https_proxy: https://example-proxy:443/
+      [etc...]
+  tasks:
+  - name: Download a file, using example-proxy as a proxy.
+    get_url: url=http://www.example.com/file.tar.gz dest=~/Downloads/
+    environment: var_proxy
+  ```
+- For system-wide setup may use following style playbook.
+  ```yml
+  # In the 'vars' section of the playbook (set to 'absent' to disable proxy)
+  vars:
+    proxy_state: present
+  # In the 'tasks' section of the playbook:
+  tasks:
+  - name: Configure the proxy.
+    lineinfile:
+      dest: /etc/environment
+      regexp: "{{ item.regexp }}"
+      line: "{{ item.line }}"
+      state: "{{ proxy_state }}"
+    with_items:
+    - { regexp: "^http_proxy=", line: "http_proxy=http://example-proxy:80/"}
+    - { regexp: "^https_proxy=", line: "https_proxy=https://example-proxy:443/"}
+    - { regexp: "^ftp_proxy=", line: "ftp_proxy=http://example-proxy:80/"}
+  ``` 
 ## Variables
+- Ansible variables begin with letter `[A-Za-z]` and include underscores `_` or
+  numbers `[0-9]`
+- standard is to use all lowercase and avoid numbers, UPPERCASE or CamelCase
+- for inventory file `foo=bar` in a playbook use `foo: bar`
+ 
 ### Playbook Variables
+- Variables may be passed via command line
+  ```bash
+  ansible-playbook example.yml --extra-vars "foo=bar"
+  # or --extra-vars "@even_more_vars.json"
+  # or --extra-vars "@even_more_vars.yml"
+  ```
+- Variables can be included with playbook
+  ```yml
+  ---
+  - hosts: localhost
+    connection: local
+    vars:
+      foo: bar
+    tasks:
+    # Prints "Variable 'foo' is set to bar".
+    - debug: msg="Variable 'foo' is set to {{ foo }}"
+  ```
+- OR from a separate file `vars.yml`
+  ```yml
+  ---
+  - hosts: localhost
+    connection: local
+    vars_files:
+    - vars.yml
+    tasks:
+    # Prints "Variable 'foo' is set to bar".
+    - debug: msg="Variable 'foo' is set to {{ foo }}"
+  ```
+  ```yml
+  ---
+  # Variables file 'vars.yml' in the same folder as the playbook.
+  foo: bar
+  ```
+- var files can be imported conditionally
+  ```yml
+  ---
+  - hosts: example
+  vars_files:
+  - [ "apache_{{ ansible_os_family }}.yml", "apache_default.yml" ]
+  tasks:
+  - service: name={{ apache }} state=running
+  ```
 ### Inventory variables
 ### Registered Variables
 ### Accessing Variables
