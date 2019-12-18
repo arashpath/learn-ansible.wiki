@@ -123,6 +123,7 @@ ansible-playbook --sudo --sudo-user=janedoe --ask-sudo-pass
 - `--check`: Run the playbook in Check Mode (‘Dry Run’); all tasks defined in 
   the playbook will be checked against all hosts, but none will actually be run.
 ## Real-world playbook: CentOS Node.js app server
+> see [node-playbook](../blob/master/ansible4devops/node-playbook/provisioning/playbook.yml)
 ### Add extra repositories
 ### Deploy a Node.js app
   - `copy` module works very well for single or small groups of files, and 
