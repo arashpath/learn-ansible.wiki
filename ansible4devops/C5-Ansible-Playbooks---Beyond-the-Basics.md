@@ -174,8 +174,73 @@
     - inventory  `/etc/ansible/[host|group]_vars` directory first 
     - then it will use variables defined in the playbook directories.
 ### Registered Variables
+- `register` module can be used to store return code, `stderr` or `stdout` in a 
+  variable.
 ### Accessing Variables
+- Variables can be used as part of a task using syntax like `{{ variable }}`
+- For a list of variables
+  ```yml
+  ---
+  - hosts: localhost
+    connection: local
+    gather_facts: no
+    vars:
+      foo:
+      - one
+      - two
+      - three
+    tasks:
+    - debug: var=foo         # list of item
+    - debug: var=foo|first   # first item: convenient filter provided by Jinja2   
+    - debug: var=foo[0]      # first item: standard Python array access syntax
+  ```
+- For larger more structured array using bracket `[]` or dot `.`
+  ```yml
+  ---
+  - hosts: localhost
+    connection: local
+    tasks:
+      - debug: var=ansible_default_ipv4.interface
+      - debug: var=ansible_default_ipv4.address
+      - debug: var=ansible_{{ ansible_default_ipv4.interface }}
+      - debug: var=ansible_eth0.ipv4.address
+      - debug: var=ansible_eth0['ipv4']['address']
+  ```
 ### Host and Group variables
+- Ansible lets you define / override variables on a per-host or per-group basis
+  ```ini
+  [group]
+  host1 admin_user=jane
+  host2 admin_user=jack
+  host3
+  [group:vars]
+  admin_user=john
+  ```
+  ```yml
+  ---
+  - hosts: localhost
+    connection: local
+    gather_facts: no
+    tasks:
+    - docker_container: name={{ item }} image=alpine command="sleep 300"
+      with_inventory_hostnames:
+      - all
+
+  - hosts: all
+    connection: docker
+    gather_facts: no
+    tasks:
+    - name: Check Variables
+      debug: var=admin_user
+
+  - hosts: localhost
+    connection: local
+    gather_facts: no
+    tasks:
+    - docker_container: name={{ item }} state=absent
+      with_inventory_hostnames:
+      - all
+  ```
 #### Automatically-loaded group_vars and host_vars
 #### Magic variables with host and group variables and information
 ### Facts (Variables derived from system information)
