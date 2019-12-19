@@ -33,6 +33,7 @@
       ```
     - If the play fails on a particular host (or all hosts) before handlers are 
       notified, the handlers will never be run. to override `--force-handlers`
+
 ## Environment variables
 - adding lines to the remote user's shell.
   ```yml
@@ -79,6 +80,7 @@
   ```
 - For system-wide setup may use following style playbook.
   ```yml
+  ---
   # In the 'vars' section of the playbook (set to 'absent' to disable proxy)
   vars:
     proxy_state: present
@@ -94,13 +96,13 @@
     - { regexp: "^http_proxy=", line: "http_proxy=http://example-proxy:80/"}
     - { regexp: "^https_proxy=", line: "https_proxy=https://example-proxy:443/"}
     - { regexp: "^ftp_proxy=", line: "ftp_proxy=http://example-proxy:80/"}
-  ``` 
+  ```
+
 ## Variables
 - Ansible variables begin with letter `[A-Za-z]` and include underscores `_` or
   numbers `[0-9]`
 - standard is to use all lowercase and avoid numbers, UPPERCASE or CamelCase
 - for inventory file `foo=bar` in a playbook use `foo: bar`
- 
 ### Playbook Variables
 - Variables may be passed via command line
   ```bash
@@ -238,22 +240,40 @@
   # File: /etc/ansible/host_vars/host1
   admin_user: jane
   ```
-
 #### Magic variables with host and group variables and information
-
+> See [Magic Variables](https://docs.ansible.com/ansible/latest/user_guide/playbooks_variables.html#accessing-information-about-other-hosts-with-magic-variables)
+- `groups`: A list of all group names in the inventory.
+- `group_names`: A list of all the groups of which the current host is a part.
+- `inventory_hostname`: hostname of the current host, according to inventory 
+  (this can differ from `ansible_hostname`, which is system hostname).
+- `inventory_hostname_short`: `inventory_hostname` up to the first period.
+- `play_hosts`: All hosts on which the current play will be run.
 ### Facts (Variables derived from system information)
+- `ansible localhost -m setup` all variabls avilable
+- If you don’t need to use facts set `gather_facts: no` in your playbook
+  ```yml
+  ---
+  - hosts: db
+    gather_facts: no
+  ```
+- If you're using Ansible in tandem with **Puppet** or **Chef** and installed 
+  **Facter** or **Ohai** installed on a remote host, Ansible will also include 
+  their gathered facts as well, prefixed by `facter_` & `ohai_`, respectively.
 #### Local Facts (Facts.d)
 ### Ansible Vault - Keeping secrets secret
 ### Variable Precedence
+
 ## If/then/when - Conditionals
 ### Jinja2 Expressions, Python built-ins, and Logic
 ### register
 ### when
 ### changed_when and failed_when
 ### ignore_errors
+
 ## Delegation, Local Actions, and Pauses
 ### Pausing playbook execution with wait_for
 ### Running an entire playbook locally
+
 ## Prompts
 ## Tags
 ## Blocks
