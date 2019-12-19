@@ -207,6 +207,14 @@
       - debug: var=ansible_eth0['ipv4']['address']
   ```
 ### Host and Group variables
+```yml
+---
+- hosts: all
+  gather_facts: no
+  tasks:
+  - name: Check Variables
+    debug: var=admin_user
+```
 - Ansible lets you define / override variables on a per-host or per-group basis
   ```ini
   [group]
@@ -216,33 +224,23 @@
   [group:vars]
   admin_user=john
   ```
+#### Automatically-loaded `group_vars` and `host_vars`
+> For Variables for all groups `group_vars/all` for all hosts `host_vars/all`
+- `group_vars`
   ```yml
   ---
-  - hosts: localhost
-    connection: local
-    gather_facts: no
-    tasks:
-    - docker_container: name={{ item }} image=alpine command="sleep 300"
-      with_inventory_hostnames:
-      - all
-
-  - hosts: all
-    connection: docker
-    gather_facts: no
-    tasks:
-    - name: Check Variables
-      debug: var=admin_user
-
-  - hosts: localhost
-    connection: local
-    gather_facts: no
-    tasks:
-    - docker_container: name={{ item }} state=absent
-      with_inventory_hostnames:
-      - all
+  # File: /etc/ansible/group_vars/group
+  admin_user: john
   ```
-#### Automatically-loaded group_vars and host_vars
+- `host_vars`
+  ```yml
+  ---
+  # File: /etc/ansible/host_vars/host1
+  admin_user: jane
+  ```
+
 #### Magic variables with host and group variables and information
+
 ### Facts (Variables derived from system information)
 #### Local Facts (Facts.d)
 ### Ansible Vault - Keeping secrets secret
