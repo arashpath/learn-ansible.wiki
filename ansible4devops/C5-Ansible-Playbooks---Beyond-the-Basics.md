@@ -170,7 +170,7 @@
   baz: qux
   ```
 - `/etc/ansible/group_vars/web` for entire `web` group.
-- We can also put these files (named the same way) in `host_vars` or `group_vars` 
+- We can also put these files (named same way) in `host_vars` or `group_vars` 
   directories in your playbook’s directory. 
 - Ansible will use the variables defined in the 
     - inventory  `/etc/ansible/[host|group]_vars` directory first 
@@ -249,7 +249,6 @@
 - `inventory_hostname_short`: `inventory_hostname` up to the first period.
 - `play_hosts`: All hosts on which the current play will be run.
 ### Facts (Variables derived from system information)
-- `ansible localhost -m setup` all variabls avilable
 - If you don’t need to use facts set `gather_facts: no` in your playbook
   ```yml
   ---
@@ -259,7 +258,28 @@
 - If you're using Ansible in tandem with **Puppet** or **Chef** and installed 
   **Facter** or **Ohai** installed on a remote host, Ansible will also include 
   their gathered facts as well, prefixed by `facter_` & `ohai_`, respectively.
+- `ansible localhost -m setup` all variable available
 #### Local Facts (Facts.d)
+- host-specific facts can be defined by placing `.fact` file on the remote hosts
+  directory `/etc/ansible/facts.d/`. These files can be either **JSON** or 
+  **INI** files, or you could use executable that return JSON. 
+- example: 
+  - put `/etc/ansible/facts.d/settings.fact` on a remote host.
+  ```ini
+  [users]
+  admin=jane,john
+  normal=jim
+  ```
+  - Run `ansible hostname -m setup -a "filter=ansible_local"` to check.
+  - To reload local facts via playbook
+  ```yml
+  - name: Reload local facts.
+    setup: filter=ansible_local
+  ```
+  - It is better not write playbooks that do not rely on specific details of 
+    individual hosts. Local facts may be used in case of executables in facts.d 
+    to define the facts based on changing local environments.
+  - `setup` module options (like filter) won’t work on remote Windows hosts.   
 ### Ansible Vault - Keeping secrets secret
 ### Variable Precedence
 
