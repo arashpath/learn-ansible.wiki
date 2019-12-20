@@ -281,6 +281,28 @@
     to define the facts based on changing local environments.
   - `setup` module options (like filter) won’t work on remote Windows hosts.   
 ### Ansible Vault - Keeping secrets secret
+- To store sensitive data 
+  1. Use a separate secret management service
+      - **Vault** by HashiCorp
+      - **Keywhiz** by Square
+      - AWS’s **Key Management Service** 
+      - Microsoft Azure’s **Key Vault**.
+  2. Use in build **Ansible Vault**, used to stores encrypted passwords and 
+    other sensitive data alongside the rest of your playbook.
+- Encripting a Varable File
+  ```bash
+  ansible-vault encrypt vars.yml    # Encrypting yml file using password
+  ansible-vault view vars.yml       # to view the file
+  ansible-vault edit vars.yml       # to edit the file
+  ansible-vault rekey vars.yml      # to change password
+  ansible-vault decrypt vars.yml    # to decrypt the file
+  ansible-vault decrypt vars.yml --output -  # View decrypt
+  ```
+- Running a playbook with encripted files see [Ansible Vault documentation](https://docs.ansible.com/ansible/latest/user_guide/playbooks_vault.html)
+  ```bash
+  ansible-playbook playbook.yml --ask-vault-pass
+  ansible-playbook playbook.yml --vault-pass-file
+  ```
 ### Variable Precedence
 
 ## If/then/when - Conditionals
