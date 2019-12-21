@@ -304,7 +304,28 @@
   ansible-playbook playbook.yml --vault-pass-file
   ```
 ### Variable Precedence
-
+> see [Variable Precedence](https://docs.ansible.com/ansible/latest/user_guide/playbooks_variables.html#variable-precedence-where-should-i-put-a-variable)
+- Variable Ranking:
+  1. Variables from the command line ( `-e` in the command line) always win.
+  2. Connection variables defined in inventory ( `ansible_ssh_user` , etc.).
+  3. “Most everything else” (command line switches, variables defined in a play, 
+    included variables, role variables, etc.).
+  4. Other (non-connection) inventory variables.
+  5. Local facts and automatically discovered facts (via `gather_facts` ).
+  6. Role default variables (inside a role’s `defaults/main.yml` file).
+- Where to define Variables:
+  - Roles `defaults` variables will be the fallback in case
+    the variable is not defined anywhere else in the chain.
+  - Playbooks should rarely define variables (e.g. via 
+    `set_fact`) but variables should be defined either in included `vars_files` or less often, via **inventory**.
+  - Only truly host- or group-specific variables should be
+    defined in **host or group inventories**.
+  - Dynamic and static inventory sources should contain a 
+    minimum of variables, especially as these variables are 
+    often less visible to those maintaining a particular
+    playbook.
+  - Command line variables ( `-e` ) should be avoided when 
+    possible for sake of maintainability or idempotence. 
 ## If/then/when - Conditionals
 ### Jinja2 Expressions, Python built-ins, and Logic
 ### register
