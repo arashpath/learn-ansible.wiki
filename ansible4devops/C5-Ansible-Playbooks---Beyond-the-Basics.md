@@ -43,7 +43,7 @@
 - use `register` option to store the environment variable in a Ansible variable.
   ```yml
   - name: Add an environment variable to the remote user's shell.
-    lineinfile: dest=~/.bash_profile regexp=^ENV_VAR= line=ENV_VAT=valu
+    lineinfile: dest=~/.bash_profile regexp=^ENV_VAR= line=ENV_VAT=value
   - name: Get the value of the environment variable we just added.
     shell: 'source ~/.bash_profile && echo $ENV_VAR'
     register: foo
@@ -277,7 +277,7 @@
     setup: filter=ansible_local
   ```
   - It is better not write playbooks that do not rely on specific details of 
-    individual hosts. Local facts may be used in case of executables in facts.d 
+    individual hosts. Local facts may be used in case of executable in facts.d 
     to define the facts based on changing local environments.
   - `setup` module options (like filter) won’t work on remote Windows hosts.   
 ### Ansible Vault - Keeping secrets secret
@@ -298,7 +298,7 @@
   ansible-vault decrypt vars.yml    # to decrypt the file
   ansible-vault decrypt vars.yml --output -  # View decrypt
   ```
-- Running a playbook with encripted files see [Ansible Vault documentation](https://docs.ansible.com/ansible/latest/user_guide/playbooks_vault.html)
+- Running a playbook with encrypted files see [Ansible Vault documentation](https://docs.ansible.com/ansible/latest/user_guide/playbooks_vault.html)
   ```bash
   ansible-playbook playbook.yml --ask-vault-pass
   ansible-playbook playbook.yml --vault-pass-file
@@ -316,28 +316,291 @@
 - Where to define Variables:
   - Roles `defaults` variables will be the fallback in case
     the variable is not defined anywhere else in the chain.
-  - Playbooks should rarely define variables (e.g. via 
-    `set_fact`) but variables should be defined either in included `vars_files` or less often, via **inventory**.
-  - Only truly host- or group-specific variables should be
-    defined in **host or group inventories**.
-  - Dynamic and static inventory sources should contain a 
-    minimum of variables, especially as these variables are 
-    often less visible to those maintaining a particular
-    playbook.
-  - Command line variables ( `-e` ) should be avoided when 
-    possible for sake of maintainability or idempotence. 
+  - Playbooks should rarely define variables (e.g. via `set_fact`) but variables
+    should be defined either in included `vars_files` or less often, via 
+    **inventory**.
+  - Only truly host- or group-specific variables should be defined in 
+    **host or group inventories**.
+  - Dynamic and static inventory sources should contain a minimum of variables, 
+    especially as these variables are often less visible to those maintaining a 
+    particular playbook.
+  - Command line variables ( `-e` ) should be avoided when possible for sake of 
+    maintainability or impotency. 
 ## If/then/when - Conditionals
 ### Jinja2 Expressions, Python built-ins, and Logic
+- Conditions `when`, `changed_when` and `failed_when`.
+- Jinja2 (for templates and conditionals) allows
+  - definitions:
+    - Strings `"string"`
+    - Integers `42`
+    - Floats `42.89`
+    - Lists `[1, 2, 3]` and Tuples
+    - Dictionaries `{key: value, key2: value2}`
+    - Booleans `true` and `false`
+  - Basic Math operations like addition, subtraction, multiplication and 
+    division, and comparisons (`==`for equality, `!=` for inequality, 
+    `>=` for greater than or equal to, etc.)
+  - Logical operators are `and`, `or`, and `not`.
+  - Expressions can be grouped with parenthesis.
+  ```python
+  # The following expressions evaluate to 'true':
+  1 in [1, 2, 3]
+  'see' in 'Can you see me?'
+  foo != bar
+  (1 < 2) and ('a' not in 'best')
+
+  # The following expressions evaluate to 'false':
+  4 in [1, 2, 3]
+  foo == bar
+  (foo != foo) or (a in [1, 2, 3])
+  ```
+  - tests in Jinja2
+    - `foo is defined` to check variable foo is defined or not.
+    - `undefined` the opposite of defined
+    - `equalto` works like `==`
+    - `even` returns `true` if the variable is an even number
+    -  `iterable` if you can iterate over the object
+- Python built-ins like `string.split`, `[number].is_signed()` to manipulate.
+  ```yml
+  # Assuming the variable software_version is set to 4.6.1
+  - name: Do something only for version 4 of the software.
+    [task here]
+    when: software_version.split('.')[0] == '4'
+  ```
 ### register
+- Can register a output
+  ```yml
+  - shell: my_command_here
+    register: my_command_register
+  ```
+  Later, you can access (as a string) **stdout** with `my_command_result.stdout`
+  and **stderr** with `my_command_result.stderr`.
+- Run a playbook with `-v` to inspect a play output. 
+  - `changed` whether the play resulted in a change.
+  - `delta` the time it took to run the play.
+  - `stderr` and `stdout` , etc. 
+  - Some modules (like `stat`) add much more data.
 ### when
+- Assume `is_db_server` variable is defined as a boolean (`true` or `false`)
+  ```yml
+  - yum: name=mysql-server state=present
+    when: is_db_server
+  ```
+- In Case `is_db_server` is only defined in some servers & absent in others.
+  ```yml
+  - yum: name=mysql-server state=present
+    when: (is_db_server is defined) and is_db_server
+  ```
+- Using `when` in conjunction with variables registered by previous tasks.
+  ```yml
+  - command: my-app --status
+    register: myapp_result
+  - command: do-something-to-my-app
+    when: "'ready' in myapp_result.stdout"
+- Some Real world Examples
+  ```yml
+  # From our Node.js playbook - register a command's output, then see if the 
+  # path to our app is in the output. Start the app if it's not present.
+  - command: forever list
+    register: forever_list
+  - command: forever start /path/to/app/app.js
+    when: "forever_list.stdout.find('/path/to/app/app.js') == -1"
+  
+  # Run 'ping-hosts.sh' script if 'ping_hosts' variable is true.
+  - command: /usr/local/bin/ping-hosts.sh
+    when: ping_hosts
+
+  # Run 'git-cleanup.sh' script if a branch we're interested in is
+  # missing from git's list of branches in our project.
+  - command: chdir=/path/to/project git branch
+    register: git_branches
+  - command: /path/to/project/scripts/git-cleanup.sh
+    when: >
+      "(is_app_server == true) and 
+      ('interesting-branch' not in git_branches.stdout)"
+
+  # Downgrade PHP version if the current version contains '7.0'.
+  - shell: php --version
+    register: php_version
+  - shell: yum -y downgrade php*
+    when: "'7.0' in php_version.stdout"
+
+  # Copy a file to the remote server if the hosts file doesn't exist.
+  - stat: path=/etc/hosts
+    register: hosts_file
+  - copy: src=path/to/local/file dest=/path/to/remote/file
+    when: hosts_file.stat.exists == false
+  ```
 ### changed_when and failed_when
+- `command` or `shell` without `changed_when` will always report a change.
+  ```yml
+  - name: Install dependencies via Composer.
+    command: >
+      "/usr/local/bin/composer global require phpunit/phpunit --prefer-dist"
+    register: composer
+    changed_when: "'Nothing to install or update' not in composer.stdout"
+  ```
+- using `failed_when`
+  ```yml
+  - name: Import a Jenkins job via CLI.
+    shell: >
+      java -jar /opt/jenkins-cli.jar -s http://localhost:8080/
+      create-job "My Job" < /usr/local/my-job.xml
+    register: import
+    failed_when: "import.stderr and 'already exists' not in import.stderr"
+    # Ansible to report a failure when the command returns an error, 
+    # and that error doesn’t contain ‘already exists’.
+  ```
 ### ignore_errors
-
+- Sometimes errors don’t actually indicate a problem, but playbooks to stop 
+  executing. `ignore_errors: true` can be added to these task.
 ## Delegation, Local Actions, and Pauses
+- To run the task on another host besides the one(s) being managed by the 
+  playbook use `delegate_to`
+  ```yml
+  - name: Add server to Munin monitoring configuration.
+    command: monitor-server webservers {{ inventory_hostname }}
+    delegate_to: "{{ monitoring_master }}"
+  ```
+- In case of delegating to localhost
+  ```yml
+  - name: Remove server from load balancer.
+    command: remove-from-lb {{ inventory_hostname }}
+    delegate_to: 127.0.0.1
+  # OR
+  - name: Remove server from load balancer.
+    local_action: command remove-from-lb {{ inventory_hostname }}
+  ```
 ### Pausing playbook execution with wait_for
+- Using `local_action` to wait for freshly booted server.
+  ```yml
+  - name: Wait for webserver to start.
+    local_action:
+      module: wait_for
+      host: "{{ inventory_hostname }}"
+      port: "{{ webserver_port }}"
+      delay: 10       # 10 seconds before the first check and between checks.
+      timeout: 300    # 5-minute timeout 
+      state: started
+  ```
+- `wait_for` can be used to pause your playbook execution to wait for:
+  - Using `host` and `port`, wait a maximum of timeout seconds for the port to 
+    be available (or not).
+  - Using  `path` (and `search_regex` if desired), wait a maximum of timeout 
+    seconds for the file to be present (or absent).
+  - Using `host` and `port` and `drained` for the `state` parameter, check if a 
+    given port has drained all it’s active connections.
+  - Using `delay`, you can simply pause playbook execution for a given amount 
+    of time (in seconds).
 ### Running an entire playbook locally
-
+- Running playbook locally `ansible-playbook test.yml --connection=local`
+  ```yml
+  ---
+  - hosts: 127.0.0.1
+    gather_facts: no
+    tasks:
+    - name: Check the current system date.
+      command: date
+      register: date
+    - name: Print the current system date.
+      debug: var=date.stdout
+  ```
 ## Prompts
+> see [Prompts](https://docs.ansible.com/ansible/latest/user_guide/playbooks_prompts.html#prompts)
+- To prompt user for value of a variable use `vars_prompt` before running tasks.
+  - `private`: Default is `yes` input will be hidden on the command line.
+  - `default`: You can set a default value for the prompt.
+  - `encrypt` / `confirm` / `salt_size`: These values can be set for passwords 
+    so you can verify the entry (the user will have to enter the password twice 
+    if `confirm` is set to `yes` ), and `encrypt` it using a salt (with the 
+    specified size and crypt scheme). 
+  ```yml
+  ---
+  - hosts: all
+    vars_prompt:
+    - name: share_user
+      prompt: "What is your network username?"
+      private: no
+    - name: share_pass
+      prompt: "What is your network password?"
+      private: yes  # Default is yes
+  ```
 ## Tags
+> Tags allow you to run (or exclude) subsets of a playbook’s tasks. 
+- You can tag roles, included files, individual tasks, and even entire plays.
+  ```yml
+  # Single Tag
+  tags: one
+  # Shorthand list syntax.
+  tags: ['one', 'two', 'three']
+  # Explicit list syntax.
+  tags:
+    - one
+    - two
+    - three
+  ```
+- examples:
+    - `ansible-playbook tags.yml --tags "tomcat,say"` or
+    - `ansible-playbook tags.yml --skip-tags "notifications"` 
+  ```yml
+  ---
+  # You can apply tags to an entire play.
+  - hosts: webservers
+    tags: deploy
+
+    roles:
+      # Tags applied to a role will be applied to the tasks in the role.
+      - { role: tomcat, tags: ['tomcat', 'app'] }
+
+    tasks:
+      - name: Notify on completion.
+        local_action:
+        module: osx_say
+        msg: "{{inventory_hostname}} is finished!"
+        voice: Zarvox
+        tags:
+          - notifications
+          - say
+
+      - include: foo.yml
+        tags: foo
+  ```
 ## Blocks
+> Blocks allow you to group related tasks together and apply particular task 
+  parameters on the block level. They also allow you to handle errors inside 
+  the blocks.
+
+- Using blocks to run group of tasks with `with_items`, `when`, or `sudo`. 
+  ```yml
+  ---
+  - hosts: web
+    tasks:
+    # Install and configure Apache on RedHat/CentOS hosts.
+    - block:
+      - yum: name=httpd state=present
+      - template: src=httpd.conf.j2 dest=/etc/httpd/conf/httpd.conf
+      - service: name=httpd state=started enabled=yes
+    when: ansible_os_family == 'RedHat'
+    sudo: yes
+    # Install and configure Apache on Debian/Ubuntu hosts.
+    - block:
+      - apt: name=apache2 state=present
+      - template: src=httpd.conf.j2 dest=/etc/apache2/apache2.conf
+      - service: name=apache2 state=started enabled=yes
+    when: ansible_os_family == 'Debian'
+    sudo: yes
+  ```
+- Use block to gracefully handle task failures (`block`, `rescue` and `always`)
+  ```yml
+  tasks:
+    - block:
+      - name: Shell script to connect the app to a monitoring service.
+        script: monitoring-connect.sh
+    rescue:
+      - name: This will only run in case of an error in the block.
+        debug: msg="There was an error in the block."
+    always:
+      - name: This will always run, no matter what.
+        debug: msg="This always executes."
+  ```
 ## Summary
