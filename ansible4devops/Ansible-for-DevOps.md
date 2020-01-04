@@ -13,29 +13,6 @@
 12. [[A Using Ansible on Windows workstations]]
 13. [[B Ansible Best Practices and Conventions]]
 
-# Chapter 6 - Playbook Organization - Roles and Includes
-## Includes
-### Dynamic includes
-### Handler includes
-### Playbook includes
-### Complete includes example
-## Roles
-### Role scaffolding
-### Building your first role
-### More flexibility with role vars and defaults
-### Other role parts: handlers, files, and templates
-#### Handlers
-#### Files and Templates
-### Organizing more complex and cross-platform roles
-## Ansible Galaxy
-### Getting roles from Galaxy
-#### Using role requirements files to manage dependencies
-### A LAMP server in eight lines of YAML
-### A Solr server in eight lines of YAML
-### Helpful Galaxy commands
-### Contributing to Ansible Galaxy
-## Summary
-
 # Chapter 7 - Inventories
 ## A real-world web application server inventory
 ### Non-prod environments, separate inventory files
