@@ -2,13 +2,42 @@
 ## Includes
 > Prior to Ansible 2.4, only `include` was available and it behaved differently 
   depending on context.
-- All `import*` statements are pre-processed at the time playbooks are parsed.
-- All `include*` statements are processed as they are encountered during the 
-  execution of the playbook.
+
+|import*|include*|
+|------|-------|
+| - `import_playbook`|-`include`|
+| - `import_tasks`| -`include_tasks`|
+| - `import_roles`| - `include_roles`|
+||- `include_vars`|
+|pre-processed when parsed | processed as encountered on execution |
+|static|dynamic|
 ### Dynamic includes
+- use `include*` from dynamic includes.
+  ```yml
+  # Always Works
+  - include_tasks: "{{ some_tasks }}_playbook.yml"
+    when: some_tasks is defined
+
+  # Fails if "some_tasks" is not defined in vars/vars_files or passed on run.
+  # Static imports cannot use variables from facts or inventory
+  - import_tasks: "{{ test_tasks }}_playbook.yml"
+    when: test_tasks is defined
+  ``` 
 ### Handler includes
+```yml
+handlers:
+  - include: included-handlers.yml
+```
 ### Playbook includes
+```yml
+- hosts: all
+  tasks:
+    [...]
+  - include: web.yml
+  - import_playbook: web.yml
+```
 ### Complete includes example
+> see [drupal-includes](../blob/master/ansible4devops/drupal-includes/provisioning/playbook.yml)
 ## Roles
 ### Role scaffolding
 ### Building your first role
